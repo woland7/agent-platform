@@ -1,0 +1,2 @@
+class TelegramDealsConfigurationError(RuntimeError):
+    pass

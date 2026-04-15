@@ -1,0 +1,46 @@
+# Local environment files and secrets
+.env
+.env.*
+!.env.example
+*.local
+*.secret
+*.secrets
+*.token
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.csr
+*.der
+*.jks
+*.keystore
+*.session
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.python-version
+.venv/
+.venv-local/
+
+# Node / frontend
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Tooling / IDE
+.idea/
+.ai/
+.uv-cache/
+
+# OS noise
+.DS_Store
+Thumbs.db

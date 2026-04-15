@@ -1,0 +1,14 @@
+.git
+.idea
+**/__pycache__
+**/.pytest_cache
+**/.venv
+**/.venv-local
+tg-deal/.venv
+tg-deal/.git
+tg-deal/.idea
+node_modules
+frontend/node_modules
+backend/.venv
+backend/.venv-local
+.uv-cache

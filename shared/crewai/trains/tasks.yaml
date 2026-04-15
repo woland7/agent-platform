@@ -1,0 +1,5 @@
+tasks:
+  summarize_results:
+    prompt_path: ../shared/prompts/trains/summarize_results/v1.md
+    expected_output: >
+      A JSON object with an overview string and a highlights array.

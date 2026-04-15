@@ -1,0 +1,129 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000
+    network_mode: host
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      AGENT_PLATFORM_LOG_LEVEL: ${AGENT_PLATFORM_LOG_LEVEL:-INFO}
+      AGENT_PLATFORM_FRONTEND_ORIGIN: ${AGENT_PLATFORM_FRONTEND_ORIGIN:-http://localhost:5173}
+      AGENT_PLATFORM_REDIS_URL: ${AGENT_PLATFORM_REDIS_URL:-redis://localhost:6379/0}
+      AGENT_PLATFORM_POSTGRES_DSN: ${AGENT_PLATFORM_POSTGRES_DSN:-postgresql+psycopg://agent_platform:agent_platform@localhost:5432/agent_platform}
+      AGENT_PLATFORM_TELEGRAM_API_ID: ${TELEGRAM_API_ID:-}
+      AGENT_PLATFORM_TELEGRAM_API_HASH: ${TELEGRAM_API_HASH:-}
+      AGENT_PLATFORM_TELEGRAM_CHANNEL: ${TELEGRAM_CHANNEL:-}
+      AGENT_PLATFORM_OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      AGENT_PLATFORM_SERPAPI_API_KEY: ${SERPAPI_KEY:-}
+      AGENT_PLATFORM_TELEGRAM_DEALS__INTERVAL_MINUTES: ${AGENT_PLATFORM_TELEGRAM_DEALS__INTERVAL_MINUTES:-60}
+      AGENT_PLATFORM_TELEGRAM_DEALS__BATCH_SIZE: ${AGENT_PLATFORM_TELEGRAM_DEALS__BATCH_SIZE:-100}
+      AGENT_PLATFORM_TELEGRAM_DEALS__MIN_DISCOUNT: ${AGENT_PLATFORM_TELEGRAM_DEALS__MIN_DISCOUNT:-50}
+      AGENT_PLATFORM_TELEGRAM_DEALS__OPENAI_MODEL: ${AGENT_PLATFORM_TELEGRAM_DEALS__OPENAI_MODEL:-gpt-4o-mini}
+      AGENT_PLATFORM_FLIGHTS__OPENAI_MODEL: ${AGENT_PLATFORM_FLIGHTS__OPENAI_MODEL:-gpt-4o-mini}
+      AGENT_PLATFORM_FLIGHTS__DEFAULT_CURRENCY: ${AGENT_PLATFORM_FLIGHTS__DEFAULT_CURRENCY:-CHF}
+      AGENT_PLATFORM_FLIGHTS__MAX_RESULTS: ${AGENT_PLATFORM_FLIGHTS__MAX_RESULTS:-5}
+      AGENT_PLATFORM_FLIGHTS__MAX_RETURN_OPTION_EXPANSIONS: ${AGENT_PLATFORM_FLIGHTS__MAX_RETURN_OPTION_EXPANSIONS:-8}
+    network_mode: host
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - telegram_session_data:/var/lib/agent-platform/telegram
+
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ["/app/backend/scripts/start-worker.sh"]
+    environment:
+      AGENT_PLATFORM_LOG_LEVEL: ${AGENT_PLATFORM_LOG_LEVEL:-INFO}
+      AGENT_PLATFORM_FRONTEND_ORIGIN: ${AGENT_PLATFORM_FRONTEND_ORIGIN:-http://localhost:5173}
+      AGENT_PLATFORM_REDIS_URL: ${AGENT_PLATFORM_REDIS_URL:-redis://localhost:6379/0}
+      AGENT_PLATFORM_POSTGRES_DSN: ${AGENT_PLATFORM_POSTGRES_DSN:-postgresql+psycopg://agent_platform:agent_platform@localhost:5432/agent_platform}
+      AGENT_PLATFORM_TELEGRAM_API_ID: ${TELEGRAM_API_ID:-}
+      AGENT_PLATFORM_TELEGRAM_API_HASH: ${TELEGRAM_API_HASH:-}
+      AGENT_PLATFORM_TELEGRAM_CHANNEL: ${TELEGRAM_CHANNEL:-}
+      AGENT_PLATFORM_OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      AGENT_PLATFORM_SERPAPI_API_KEY: ${SERPAPI_KEY:-}
+      AGENT_PLATFORM_TELEGRAM_DEALS__INTERVAL_MINUTES: ${AGENT_PLATFORM_TELEGRAM_DEALS__INTERVAL_MINUTES:-60}
+      AGENT_PLATFORM_TELEGRAM_DEALS__BATCH_SIZE: ${AGENT_PLATFORM_TELEGRAM_DEALS__BATCH_SIZE:-100}
+      AGENT_PLATFORM_TELEGRAM_DEALS__MIN_DISCOUNT: ${AGENT_PLATFORM_TELEGRAM_DEALS__MIN_DISCOUNT:-50}
+      AGENT_PLATFORM_TELEGRAM_DEALS__OPENAI_MODEL: ${AGENT_PLATFORM_TELEGRAM_DEALS__OPENAI_MODEL:-gpt-4o-mini}
+      AGENT_PLATFORM_FLIGHTS__OPENAI_MODEL: ${AGENT_PLATFORM_FLIGHTS__OPENAI_MODEL:-gpt-4o-mini}
+      AGENT_PLATFORM_FLIGHTS__DEFAULT_CURRENCY: ${AGENT_PLATFORM_FLIGHTS__DEFAULT_CURRENCY:-CHF}
+      AGENT_PLATFORM_FLIGHTS__MAX_RESULTS: ${AGENT_PLATFORM_FLIGHTS__MAX_RESULTS:-5}
+      AGENT_PLATFORM_FLIGHTS__MAX_RETURN_OPTION_EXPANSIONS: ${AGENT_PLATFORM_FLIGHTS__MAX_RETURN_OPTION_EXPANSIONS:-8}
+    network_mode: host
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - telegram_session_data:/var/lib/agent-platform/telegram
+
+  telegram-login:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ["uv", "run", "python", "-m", "app.apps.telegram_deals.login"]
+    stdin_open: true
+    tty: true
+    profiles: ["tools"]
+    environment:
+      AGENT_PLATFORM_LOG_LEVEL: ${AGENT_PLATFORM_LOG_LEVEL:-INFO}
+      AGENT_PLATFORM_FRONTEND_ORIGIN: ${AGENT_PLATFORM_FRONTEND_ORIGIN:-http://localhost:5173}
+      AGENT_PLATFORM_REDIS_URL: ${AGENT_PLATFORM_REDIS_URL:-redis://localhost:6379/0}
+      AGENT_PLATFORM_POSTGRES_DSN: ${AGENT_PLATFORM_POSTGRES_DSN:-postgresql+psycopg://agent_platform:agent_platform@localhost:5432/agent_platform}
+      AGENT_PLATFORM_TELEGRAM_API_ID: ${TELEGRAM_API_ID:-}
+      AGENT_PLATFORM_TELEGRAM_API_HASH: ${TELEGRAM_API_HASH:-}
+      AGENT_PLATFORM_TELEGRAM_CHANNEL: ${TELEGRAM_CHANNEL:-}
+      AGENT_PLATFORM_OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      AGENT_PLATFORM_SERPAPI_API_KEY: ${SERPAPI_KEY:-}
+      AGENT_PLATFORM_TELEGRAM_DEALS__INTERVAL_MINUTES: ${AGENT_PLATFORM_TELEGRAM_DEALS__INTERVAL_MINUTES:-60}
+      AGENT_PLATFORM_TELEGRAM_DEALS__BATCH_SIZE: ${AGENT_PLATFORM_TELEGRAM_DEALS__BATCH_SIZE:-100}
+      AGENT_PLATFORM_TELEGRAM_DEALS__MIN_DISCOUNT: ${AGENT_PLATFORM_TELEGRAM_DEALS__MIN_DISCOUNT:-50}
+      AGENT_PLATFORM_TELEGRAM_DEALS__OPENAI_MODEL: ${AGENT_PLATFORM_TELEGRAM_DEALS__OPENAI_MODEL:-gpt-4o-mini}
+      AGENT_PLATFORM_FLIGHTS__OPENAI_MODEL: ${AGENT_PLATFORM_FLIGHTS__OPENAI_MODEL:-gpt-4o-mini}
+      AGENT_PLATFORM_FLIGHTS__DEFAULT_CURRENCY: ${AGENT_PLATFORM_FLIGHTS__DEFAULT_CURRENCY:-CHF}
+      AGENT_PLATFORM_FLIGHTS__MAX_RESULTS: ${AGENT_PLATFORM_FLIGHTS__MAX_RESULTS:-5}
+      AGENT_PLATFORM_FLIGHTS__MAX_RETURN_OPTION_EXPANSIONS: ${AGENT_PLATFORM_FLIGHTS__MAX_RETURN_OPTION_EXPANSIONS:-8}
+    network_mode: host
+    volumes:
+      - telegram_session_data:/var/lib/agent-platform/telegram
+
+  postgres:
+    image: postgres:17-alpine
+    network_mode: host
+    environment:
+      POSTGRES_DB: agent_platform
+      POSTGRES_USER: agent_platform
+      POSTGRES_PASSWORD: agent_platform
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agent_platform -d agent_platform"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    network_mode: host
+    volumes:
+      - redis_data:/data
+
+volumes:
+  postgres_data:
+  redis_data:
+  telegram_session_data:
