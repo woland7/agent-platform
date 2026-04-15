@@ -1,0 +1,14 @@
+tasks:
+  evaluate_deals:
+    prompt_path: ../shared/prompts/telegram_deals/classify_relevance/v1.md
+    expected_output: Valid JSON matching the provided Pydantic schema. Return only accepted matches; otherwise return an empty matches array.
+    interests:
+      - coffee gear
+      - consumer electronics
+      - home office
+      - men's shoes
+    exclusions:
+      - clothing
+      - kids products
+      - beauty products
+    min_confidence: 0.8

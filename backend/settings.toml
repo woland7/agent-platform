@@ -1,0 +1,44 @@
+app_name = "agent-platform"
+api_prefix = "/api"
+log_level = "INFO"
+frontend_origin = "http://localhost:5173"
+redis_url = "redis://redis:6379/0"
+postgres_dsn = "postgresql+psycopg://agent_platform:agent_platform@postgres:5432/agent_platform"
+
+[telegram_deals]
+batch_size = 100
+min_discount = 50
+interval_minutes = 60
+openai_model = "gpt-4o-mini"
+events_channel = "telegram_deals:events"
+session_name = "telegram_deals"
+session_dir = "/var/lib/agent-platform/telegram"
+crew_agents_path = "../shared/crewai/telegram_deals/agents.yaml"
+crew_tasks_path = "../shared/crewai/telegram_deals/tasks.yaml"
+prompts_dir = "../shared/prompts/telegram_deals"
+
+[flights]
+openai_model = "gpt-4o-mini"
+default_currency = "CHF"
+google_market = "ch"
+google_language = "en"
+max_results = 5
+max_return_option_expansions = 25
+provider_timeout_seconds = 20
+provider_max_retries = 3
+provider_retry_delay_seconds = 1
+crew_agents_path = "../shared/crewai/flights/agents.yaml"
+crew_tasks_path = "../shared/crewai/flights/tasks.yaml"
+prompts_dir = "../shared/prompts/flights"
+
+[trains]
+openai_model = "gpt-4o-mini"
+default_departure_time = "09:00"
+max_results = 5
+search_limit = 10
+provider_timeout_seconds = 20
+provider_max_retries = 3
+provider_retry_delay_seconds = 1
+crew_agents_path = "../shared/crewai/trains/agents.yaml"
+crew_tasks_path = "../shared/crewai/trains/tasks.yaml"
+prompts_dir = "../shared/prompts/trains"
